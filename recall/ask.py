@@ -66,6 +66,12 @@ PATH_Q = (
     "MATCH p = shortestPath((a)-[*..6]-(b)) "
     "RETURN [n IN nodes(p) | coalesce(n.name, n.title)] AS chain, length(p) AS hops")
 
+PATH_NOTE_Q = (
+    "MATCH (a:Entity), (b:Entity) WHERE toLower(a.name) = toLower($a) "
+    "AND toLower(b.name) = toLower($b) "
+    "MATCH p = shortestPath((a)-[:MENTIONS|TAGGED|NEXT*..6]-(b)) "
+    "RETURN [n IN nodes(p) | coalesce(n.name, n.title)] AS chain, length(p) AS hops")
+
 
 def run(db, question: str) -> str:
     kind, params, literal = plan(question)
@@ -73,11 +79,12 @@ def run(db, question: str) -> str:
         literal = QUERIES[kind]
     if kind == "path":
         params = {"a": _entity_case(params["a"]), "b": _entity_case(params["b"])}
-        rows = list(db.execute(PATH_Q, params))
+        rows = list(db.execute(PATH_NOTE_Q, params)) or list(db.execute(PATH_Q, params))
         if not rows:
             return f"No path found between '{params['a']}' and '{params['b']}' within 6 hops."
         r = rows[0]
-        return f"{r['hops']} hops: " + " -> ".join(r["chain"])
+        n_hops = r["hops"]
+        return f"{n_hops} hop{'s' if n_hops != 1 else ''}: " + " -> ".join(r["chain"])
     rows = list(db.execute(literal, params or {}))
     if not rows:
         return "Nothing found for that question."

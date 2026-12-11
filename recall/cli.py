@@ -22,6 +22,7 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("ingest", help="build/refresh the graph from a folder of .md notes")
     p.add_argument("folder")
+    p.add_argument("--fresh", action="store_true", help="wipe and rebuild the store")
     p = sub.add_parser("ask", help="ask a plain-English question")
     p.add_argument("question")
     p = sub.add_parser("query", help="run raw Cypher")
@@ -32,7 +33,7 @@ def main(argv=None) -> int:
 
     a = ap.parse_args(argv)
     if a.cmd == "ingest":
-        r = ingest(a.folder, a.store)
+        r = ingest(a.folder, a.store, fresh=a.fresh)
         print(f"ingested {r['notes']} notes into {r['store']}")
         for kind, n in r["nodes"].items():
             print(f"  {kind:<8} {n}")

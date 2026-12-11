@@ -42,7 +42,7 @@ def _tokens(text: str) -> list[str]:
     return [w for w in WORD.findall(text.lower()) if w not in STOP and len(w) > 2]
 
 
-def ingest(folder: str, store: str = "notes.rl") -> dict:
+def ingest(folder: str, store: str = "notes.rl", fresh: bool = False) -> dict:
     root = Path(folder)
     notes = sorted(p for p in root.rglob("*.md"))
     if not notes:

@@ -61,10 +61,10 @@ python tests/test_graph.py
 Sample answers from the committed store:
 
 ```
-$ recall ask "how is tf-idf connected to prof carter"
+$ python -m recall ask "how is tf-idf connected to prof carter"
 2 hops: tf-idf -> Demo day plan -> Prof Carter
 
-$ recall ask "who is the most connected"
+$ python -m recall ask "who is the most connected"
 entity     | kind    | mentions
 cypher     | Concept | 6
 dev        | Person  | 5
